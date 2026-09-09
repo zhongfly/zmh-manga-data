@@ -141,6 +141,9 @@ class SqliteStore:
             (comic_id, json_text, _utc_now_iso()),
         )
 
+    def delete_comic(self, comic_id: int) -> None:
+        self._conn.execute("DELETE FROM comics WHERE id = ?", (comic_id,))
+
     def add_error(self, record: ErrorRecord) -> None:
         self._conn.execute(
             """

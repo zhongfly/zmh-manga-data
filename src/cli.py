@@ -430,8 +430,11 @@ def _as_int(value: object) -> int | None:
         return None
     if isinstance(value, str):
         value = value.strip()
-        if value.isdigit():
-            return int(value)
+        if value.isdecimal():
+            try:
+                return int(value)
+            except ValueError:
+                return None
         return None
     return None
 
@@ -745,22 +748,23 @@ def _auto_update_history_data(
             continue
 
         detail_id = _as_int(result.detail.get("id"))
-        if detail_id == 0:
+        if detail_id is None or detail_id <= 0 or isinstance(result.detail.get("id"), bool):
             consecutive_error_count = 0
             alias_future.cancel()
             store.add_error(
                 ErrorRecord(
                     comic_id=comic_id,
                     occurred_at=_utc_now_iso(),
-                    error="自动历史更新：data.id=0，已跳过更新",
+                    error=f"自动历史更新：data.id={result.detail.get('id')!r} 无效，已删除漫画",
                     status_code=None,
                     response_text=_truncate_text(
                         json.dumps(result.detail, ensure_ascii=False, separators=(",", ":"))
                     ),
                 )
             )
+            store.delete_comic(comic_id)
             store.commit()
-            _print_line(f"[AUTO-HIST-SKIP] id={comic_id} data.id=0 ({i}/{total})")
+            _print_line(f"[AUTO-HIST-DELETE] id={comic_id} data.id 无效，已删除漫画 ({i}/{total})")
             _sleep_between_requests(cfg.delay_seconds)
             continue
 
@@ -918,21 +922,22 @@ def _update_details(store: SqliteStore, *, detail_pool: "_DetailPool", cfg: Sync
             continue
 
         detail_id = _as_int(result.detail.get("id"))
-        if detail_id == 0:
+        if detail_id is None or detail_id <= 0 or isinstance(result.detail.get("id"), bool):
             consecutive_error_count = 0
             store.add_error(
                 ErrorRecord(
                     comic_id=comic_id,
                     occurred_at=_utc_now_iso(),
-                    error="更新详情：data.id=0，已跳过更新",
+                    error=f"更新详情：data.id={result.detail.get('id')!r} 无效，已删除漫画",
                     status_code=None,
                     response_text=_truncate_text(
                         json.dumps(result.detail, ensure_ascii=False, separators=(",", ":"))
                     ),
                 )
             )
+            store.delete_comic(comic_id)
             store.commit()
-            _print_line(f"[UPD-DETAILS-SKIP] id={comic_id} data.id=0 ({i}/{total})")
+            _print_line(f"[UPD-DETAILS-DELETE] id={comic_id} data.id 无效，已删除漫画 ({i}/{total})")
             _sleep_between_requests(cfg.delay_seconds)
             continue
 
@@ -1044,22 +1049,23 @@ def _update_all(
             continue
 
         detail_id = _as_int(result.detail.get("id"))
-        if detail_id == 0:
+        if detail_id is None or detail_id <= 0 or isinstance(result.detail.get("id"), bool):
             consecutive_error_count = 0
             alias_future.cancel()
             store.add_error(
                 ErrorRecord(
                     comic_id=comic_id,
                     occurred_at=_utc_now_iso(),
-                    error="更新全量：data.id=0，已跳过更新",
+                    error=f"更新全量：data.id={result.detail.get('id')!r} 无效，已删除漫画",
                     status_code=None,
                     response_text=_truncate_text(
                         json.dumps(result.detail, ensure_ascii=False, separators=(",", ":"))
                     ),
                 )
             )
+            store.delete_comic(comic_id)
             store.commit()
-            _print_line(f"[UPD-ALL-SKIP] id={comic_id} data.id=0 ({i}/{total})")
+            _print_line(f"[UPD-ALL-DELETE] id={comic_id} data.id 无效，已删除漫画 ({i}/{total})")
             _sleep_between_requests(cfg.delay_seconds)
             continue
 
