@@ -6,7 +6,7 @@
 
 并将响应 JSON 中 `data.data` 的漫画数据落地到本地 SQLite，供后续检索使用。
 
-保存前会清洗并丢弃以下字段，并额外写入 `aliases`（从网页 keywords 解析出的别名列表）：
+保存前会清洗并丢弃以下字段，并额外写入 `aliases`（由 API 响应中的 `aliasName`、`realName` 按英文逗号拆分去重得到）：
 `chapters`、`dh_url_links`、`url_links`、`last_updatetime`、`last_update_chapter_name`、`last_update_chapter_id`、
 `hot_num`、`hit_num`、`uid`、`subscribe_num`、`corner_mark`、`status`、`comicNotice`、`authorNotice`。
 
@@ -19,9 +19,8 @@
   - 若连续错误达到 `--max-errors`：结束自动历史更新并休息 1 分钟，然后继续进入正常抓取。
 
 手动更新模式（执行后退出，可搭配 `--start-id` 指定起始 id）：
-- `--update-details`：仅更新详情（保留原有 `aliases`）
-- `--update-all`：更新详情 + 更新 `aliases`
-- `--update-aliases`：仅更新 `aliases`（不更新详情）
+- `--update-details`：更新详情与 `aliases`（`aliases` 直接从响应的 `aliasName`、`realName` 解析）
+- `--update-all`：同 `--update-details`
 
 自动历史更新、`--update-details` 和 `--update-all` 遇到详情返回的 `data.id` 为零、负数、缺失或无法解析为整数（包括布尔值）时，会按原请求 ID 删除本地漫画，并在 `errors` 中保留响应与删除原因；正整数及其数字字符串有效，请求失败或仅标题为空仍保留旧记录。
 
@@ -31,13 +30,12 @@
 
 ### 并发抓取
 
-- `--aliases-workers`：aliases 并发抓取线程数（默认 2）
-- `--detail-workers`：详情接口并发抓取线程数（默认 2，独立设置）
+- `--detail-workers`：详情接口并发抓取线程数（默认 2）
 
 例如：
 
 ```powershell
-uv run python main.py --aliases-workers 4 --detail-workers 4
+uv run python main.py --detail-workers 4
 ```
 
 ### 使用

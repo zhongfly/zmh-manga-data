@@ -32,3 +32,19 @@ def clean_detail(detail: dict[str, Any]) -> dict[str, Any]:
     for key in DROP_KEYS:
         cleaned.pop(key, None)
     return cleaned
+
+
+def extract_aliases(detail: dict[str, Any]) -> list[str]:
+    aliases: list[str] = []
+    seen: set[str] = set()
+    for key in ("aliasName", "realName"):
+        raw = detail.get(key)
+        if not isinstance(raw, str):
+            continue
+        for part in raw.split(","):
+            item = part.strip()
+            if not item or item in seen:
+                continue
+            seen.add(item)
+            aliases.append(item)
+    return aliases
