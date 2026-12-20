@@ -6,7 +6,7 @@
 
 并将响应 JSON 中 `data.data` 的漫画数据落地到本地 SQLite，供后续检索使用。
 
-保存前会清洗并丢弃以下字段，并额外写入 `aliases`（由 API 响应中的 `aliasName`、`realName` 按英文逗号拆分去重得到）：
+保存前会清洗并丢弃以下字段，并额外写入 `aliases`（由 API 响应中的 `aliasName` 按英文/中文逗号 `,`/`，` 拆分、`realName` 按后接非空白的 `,` 拆分并保序去重得到）：
 `chapters`、`dh_url_links`、`url_links`、`last_updatetime`、`last_update_chapter_name`、`last_update_chapter_id`、
 `hot_num`、`hit_num`、`uid`、`subscribe_num`、`corner_mark`、`status`、`comicNotice`、`authorNotice`。
 

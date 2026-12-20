@@ -29,7 +29,7 @@ class TestHistoryDelete(unittest.TestCase):
                                 "id": "88254",
                                 "title": "新标题",
                                 "aliasName": "新别名1, 新别名2",
-                                "realName": "新原名, 新别名1",
+                                "realName": "新原名,新别名1",
                             },
                             {"title": "缺失 ID"},
                         ]

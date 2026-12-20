@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from typing import Any
 
 
@@ -34,14 +35,24 @@ def clean_detail(detail: dict[str, Any]) -> dict[str, Any]:
     return cleaned
 
 
+_ALIAS_NAME_SPLIT_RE = re.compile(r"[,，]")
+_REAL_NAME_SPLIT_RE = re.compile(r",(?=\S)")
+
+
 def extract_aliases(detail: dict[str, Any]) -> list[str]:
     aliases: list[str] = []
     seen: set[str] = set()
-    for key in ("aliasName", "realName"):
+    for key, pattern in (
+        ("aliasName", _ALIAS_NAME_SPLIT_RE),
+        ("realName", _REAL_NAME_SPLIT_RE),
+    ):
         raw = detail.get(key)
         if not isinstance(raw, str):
             continue
-        for part in raw.split(","):
+        raw = raw.strip(" \t\r\n,")
+        if not raw:
+            continue
+        for part in pattern.split(raw):
             item = part.strip()
             if not item or item in seen:
                 continue
